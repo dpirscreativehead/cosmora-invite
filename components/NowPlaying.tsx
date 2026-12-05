@@ -199,41 +199,31 @@ export default function NowPlaying() {
 
   /* Genuinely share the invitation: native Web Share API with a
    * clipboard-copy fallback. */
-  const handleShare = useCallback(async () => {
-    const url = window.location.href;
-    if (typeof navigator.share === "function") {
-      try {
-        await navigator.share({
-          title: CONFIG.share.title,
-          text: CONFIG.share.text,
-          url,
-        });
-        return;
-      } catch (err) {
-        if (err instanceof DOMException && err.name === "AbortError") return;
-        // Sharing failed for another reason — fall through to clipboard.
-      }
-    }
+  const onShare = async () => {
+  const message = `We, the management, staff & students solicit your esteemed presence on the occasion of 24th Annual Day Celebration @ De Paul International Residential School, Mysore.
+
+Your gracious presence will add brilliance to our celebration.
+
+https://dpirs.org/cosmora-invite`;
+
+  if (navigator.share) {
     try {
-      await navigator.clipboard.writeText(url);
-      showToast("Link copied to clipboard");
-    } catch {
-      // Legacy fallback for older browsers / insecure contexts.
-      try {
-        const ta = document.createElement("textarea");
-        ta.value = url;
-        ta.style.position = "fixed";
-        ta.style.opacity = "0";
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand("copy");
-        document.body.removeChild(ta);
-        showToast("Link copied to clipboard");
-      } catch {
-        showToast("Unable to share this link");
+      await navigator.share({
+        title: "24th Annual Day Celebration",
+        text: message,
+      });
+    } catch (error) {
+      if ((error as Error).name !== "AbortError") {
+        console.error("Sharing failed:", error);
       }
     }
-  }, [showToast]);
+  } else {
+    window.open(
+      `https://wa.me/?text=${encodeURIComponent(message)}`,
+      "_blank"
+    );
+  }
+};
 
   /* ---- Ambient background (fully configurable) ------------------------- */
   const ambientCSS = CONFIG.ambient.glows
@@ -270,7 +260,7 @@ export default function NowPlaying() {
   onToggleLike={handleToggleLike}
   onComments={handleComments}
   onLyrics={handleLyrics}
-  onShare={handleShare}
+  onShare={onShare}
   onMore={handleMore}
   onToast={showToast}
 />

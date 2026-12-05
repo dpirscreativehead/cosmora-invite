@@ -111,3 +111,29 @@ const handleSaveToCalendar = () => {
 const handleYouTube = () => {
   alert("Live link will be available here");
 };
+
+const onShare = async () => {
+  const message = `We, the management, staff & students solicit your esteemed presence on the occasion of 24th Annual Day Celebration @ De Paul International Residential School, Mysore.
+
+Your gracious presence will add brilliance to our celebration.
+
+https://dpirs.org/cosmora-invite`;
+
+  if (navigator.share) {
+    try {
+      await navigator.share({
+        title: "24th Annual Day Celebration",
+        text: message,
+      });
+    } catch (error) {
+      if ((error as Error).name !== "AbortError") {
+        console.error("Sharing failed:", error);
+      }
+    }
+  } else {
+    window.open(
+      `https://wa.me/?text=${encodeURIComponent(message)}`,
+      "_blank"
+    );
+  }
+};
