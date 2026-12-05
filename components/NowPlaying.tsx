@@ -245,11 +245,8 @@ https://dpirs.org/cosmora-invite`;
 
             <ActionChips
   liked={liked}
-  onToggleLike={handleToggleLike}
-  onComments={handleComments}
-  onLyrics={handleLyrics}
-  onShare={onShare}
-  onMore={handleMore}
+  onToggleLike={handleToggleLike} 
+  
   onToast={showToast}
 />
 
