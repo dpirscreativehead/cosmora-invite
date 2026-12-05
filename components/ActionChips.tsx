@@ -1,3 +1,4 @@
+
 "use client";
 
 /* Interaction row — like / comments / lyrics / share / more chips. */
@@ -21,22 +22,18 @@ interface Props {
   onLyrics: () => void;
   onShare: () => void;
   onMore: () => void;
-  
   onToast: (message: string) => void;
 }
 
 export default function ActionChips({
   liked,
   onToggleLike,
-  onComments,
-  onLyrics,
   onShare,
-  onMore,
   onToast,
-  
 }: Props) {
   return (
     <section className="chips" aria-label="Interactions">
+
       <button
         type="button"
         className={`chip like${liked ? " on" : ""}`}
@@ -53,27 +50,27 @@ export default function ActionChips({
       </button>
 
       <button
-  type="button"
-  className="chip"
-  onClick={handleSaveToCalendar}
-  aria-label="Save COSMORA to calendar"
->
-  <span className="chip-icon">
-    <IconCalendar />
-  </span>
-  <span className="chip-text">Save Event</span>
-</button>
+        type="button"
+        className="chip"
+        onClick={handleSaveToCalendar}
+        aria-label="Save COSMORA to calendar"
+      >
+        <span className="chip-icon">
+          <IconCalendar />
+        </span>
+        <span className="chip-text">Save Event</span>
+      </button>
 
       <button
-  type="button"
-  className="chip icon-only"
-  onClick={() => onToast("Live link will be available here")}
-  aria-label="YouTube live link"
->
-  <span className="chip-icon">
-    <IconYouTube />
-  </span>
-</button>
+        type="button"
+        className="chip icon-only"
+        onClick={() => onToast("Live link will be available here")}
+        aria-label="YouTube live link"
+      >
+        <span className="chip-icon">
+          <IconYouTube />
+        </span>
+      </button>
 
       <button
         type="button"
@@ -86,10 +83,10 @@ export default function ActionChips({
         </span>
       </button>
 
-      
     </section>
   );
 }
+
 const handleSaveToCalendar = () => {
   const eventUrl = new URL(
     "https://calendar.google.com/calendar/render"
@@ -107,33 +104,4 @@ const handleSaveToCalendar = () => {
   }).toString();
 
   window.open(eventUrl.toString(), "_blank", "noopener,noreferrer");
-};
-const handleYouTube = () => {
-  alert("Live link will be available here");
-};
-
-const onShare = async () => {
-  const message = `We, the management, staff & students solicit your esteemed presence on the occasion of 24th Annual Day Celebration @ De Paul International Residential School, Mysore.
-
-Your gracious presence will add brilliance to our celebration.
-
-https://dpirs.org/cosmora-invite`;
-
-  if (navigator.share) {
-    try {
-      await navigator.share({
-        title: "24th Annual Day Celebration",
-        text: message,
-      });
-    } catch (error) {
-      if ((error as Error).name !== "AbortError") {
-        console.error("Sharing failed:", error);
-      }
-    }
-  } else {
-    window.open(
-      `https://wa.me/?text=${encodeURIComponent(message)}`,
-      "_blank"
-    );
-  }
 };
