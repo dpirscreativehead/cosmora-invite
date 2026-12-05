@@ -284,6 +284,7 @@ https://dpirs.org/cosmora-invite`;
                 <p className="bottom-label">{CONFIG.event.bottomLabel}</p>
               </footer>
             ) : null}
+            
 
             {toast ? <Toast message={toast.message} leaving={!!toast.leaving} /> : null}
           </div>
