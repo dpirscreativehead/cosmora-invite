@@ -1,0 +1,640 @@
+/* =====================================================================
+   YouTube Music-inspired invitation — global styles
+   Mobile-first, no-scroll, safe-area aware. Desktop shows the same UI
+   inside a centred phone frame.
+
+   Vertical rhythm: section gaps are computed from the leftover space
+   after the fixed UI and the square artwork take their share
+   (see --gap-budget below), then clamped — so the layout self-balances
+   on any screen height without scrolling or pooling empty space.
+   ===================================================================== */
+
+/* ---- Reset ---------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+body {
+  background: #05080a;
+  color: #fff;
+  font-family: Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button {
+  font-family: inherit;
+  touch-action: manipulation;
+}
+
+button:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.65);
+  outline-offset: 2px;
+}
+
+/* ---- Shell / device frame ------------------------------------------- */
+.app-shell {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #05080a;
+}
+
+/* Ambient glow outside the phone frame (desktop only, dimmed). */
+.outer-ambient {
+  position: absolute;
+  inset: 0;
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.device {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+.device-island {
+  display: none;
+}
+
+.screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* Ambient glow inside the player — colours come from config.ts. */
+.ambient {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* ---- App column ------------------------------------------------------ */
+.app {
+  /* Horizontal content margin (artwork / text / controls inset).
+     vw on phones; overridden with fixed px inside the desktop frame. */
+  --pad-x: clamp(14px, 5.4vw, 24px);
+
+  /* Total space available for section gaps after the fixed UI
+     (≈259px: pill, title block, chips, timeline, controls, bottom row)
+     and the artwork (100cqw, the square) take their share.           */
+  --gap-budget: calc(100cqh - 100cqw - 259px);
+  --s-tabs-art: clamp(4px, calc(0.149 * var(--gap-budget)), 32px);
+  --s-art-title: clamp(5px, calc(0.244 * var(--gap-budget)), 50px);
+  --s-title-chips: clamp(4px, calc(0.109 * var(--gap-budget)), 24px);
+  --s-chips-timeline: clamp(6px, calc(0.154 * var(--gap-budget)), 33px);
+  --s-timeline-controls: clamp(4px, calc(0.109 * var(--gap-budget)), 24px);
+  --s-controls-bottom: clamp(5px, calc(0.159 * var(--gap-budget)), 34px);
+  --s-handle-label: clamp(3px, calc(0.075 * var(--gap-budget)), 18px);
+
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding-top: max(env(safe-area-inset-top), 14px);
+  padding-bottom: max(env(safe-area-inset-bottom), 14px);
+  padding-left: max(env(safe-area-inset-left), var(--pad-x));
+  padding-right: max(env(safe-area-inset-right), var(--pad-x));
+  container-type: size;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* ---- Top tab switcher ------------------------------------------------ */
+.top {
+  flex: 0 0 auto;
+  margin-bottom: var(--s-tabs-art);
+}
+
+.tab-bar {
+  display: flex;
+  justify-content: center;
+}
+
+.tab-pill {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.tab-indicator {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  border-radius: 999px;
+  background: #10171d;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+  transition: transform 300ms cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: transform;
+}
+
+.tab-btn {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 0;
+  min-width: clamp(58px, 20cqw, 88px);
+  padding: 9px clamp(10px, 5cqw, 20px);
+  border: none;
+  background: none;
+  border-radius: 999px;
+  color: #96a2ad;
+  font-size: clamp(12px, 4cqw, 14px);
+  font-weight: 500;
+  letter-spacing: 0.2px;
+  cursor: pointer;
+  transition: color 220ms ease;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.tab-btn.active {
+  color: #fff;
+  font-weight: 700;
+}
+
+.tab-btn:active {
+  opacity: 0.7;
+}
+
+/* ---- Artwork stage ----------------------------------------------------
+   A size container: the square's side is the smaller of the stage's
+   width and height, so the 1:1 ratio always fits without overflow. */
+.stage {
+  flex: 1 1 0;
+  min-height: 0;
+  container-type: size;
+}
+
+.stage-frame {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 6px 0;
+}
+
+.stage-square {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  width: min(100cqw, 100cqh);
+  max-width: 100%;
+}
+
+.stage-panel {
+  position: absolute;
+  inset: 0;
+  border-radius: clamp(12px, 4.6%, 20px);
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 340ms ease;
+}
+
+.stage-panel.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.artwork {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.artwork-placeholder {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(6px, 1.2cqh, 10px);
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background:
+    radial-gradient(120% 100% at 50% 0%, rgba(255, 255, 255, 0.05), transparent 55%),
+    rgba(255, 255, 255, 0.028);
+}
+
+.placeholder-icon {
+  display: inline-flex;
+  font-size: clamp(34px, 12.5cqw, 56px);
+  color: rgba(255, 255, 255, 0.16);
+}
+
+.placeholder-title {
+  font-size: clamp(12px, 4cqw, 14px);
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.38);
+}
+
+.placeholder-hint {
+  font-size: clamp(10px, 3.2cqw, 11.5px);
+  color: rgba(255, 255, 255, 0.18);
+}
+
+/* ---- Event info ------------------------------------------------------ */
+.info {
+  flex: 0 0 auto;
+  margin-top: var(--s-art-title);
+}
+
+.info-title {
+  font-size: clamp(21px, 7.7cqw, 28px);
+  font-weight: 700;
+  line-height: 1.25;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.info-subtitle {
+  margin-top: 5px;
+  font-size: clamp(14px, 5.1cqw, 18px);
+  font-weight: 500;
+  line-height: 1.3;
+  color: #98a2ac;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---- Interaction chips ------------------------------------------------ */
+.chips {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: clamp(4px, 1.5cqw, 8px);
+  margin-top: var(--s-title-chips);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.chips::-webkit-scrollbar {
+  display: none;
+}
+
+.chip {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: clamp(32px, 10.3cqw, 38px);
+  padding: 0 clamp(9px, 2.7cqw, 14px);
+  border: none;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.075);
+  color: #d3dae0;
+  font-size: clamp(12px, 3.8cqw, 14px);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 180ms ease, color 180ms ease, transform 140ms ease;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.chip:active {
+  transform: scale(0.94);
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.chip-icon {
+  display: inline-flex;
+  font-size: clamp(15px, 4.7cqw, 18px);
+  line-height: 1;
+}
+
+.chip.like.on {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+}
+
+.chip.like.on .chip-icon {
+  color: #fff;
+  animation: pop 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(0.6);
+  }
+  60% {
+    transform: scale(1.28);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* ---- Timeline --------------------------------------------------------- */
+.timeline {
+  flex: 0 0 auto;
+  margin-top: var(--s-chips-timeline);
+}
+
+.track {
+  position: relative;
+  height: 3.5px;
+  border-radius: 999px;
+  background: #333d46;
+  overflow: hidden;
+}
+
+.fill {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: #fff;
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+.times {
+  display: flex;
+  justify-content: space-between;
+  margin-top: clamp(5px, 1.7cqh, 14px);
+  font-size: clamp(11px, 3.5cqw, 12.5px);
+  font-weight: 400;
+  color: #8b959f;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.2px;
+}
+
+/* ---- Playback controls ------------------------------------------------ */
+.controls {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  margin-top: var(--s-timeline-controls);
+  padding: 0 clamp(10px, 6cqw, 22px);
+}
+
+.ctrl {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: clamp(42px, 12.9cqw, 52px);
+  height: 48px;
+  border: none;
+  background: none;
+  color: #c9d1d7;
+  font-size: clamp(25px, 7.9cqw, 31px); /* prev / next */
+  cursor: pointer;
+  transition: color 180ms ease, transform 140ms ease;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.ctrl.small {
+  font-size: clamp(19px, 6.1cqw, 23px); /* shuffle / repeat */
+}
+
+.ctrl:active {
+  transform: scale(0.9);
+}
+
+.ctrl.on {
+  color: #fff;
+}
+
+.ctrl .dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background: #fff;
+  opacity: 0;
+  transform: scale(0);
+  transition: opacity 200ms ease, transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.ctrl.on .dot {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Big central play / pause button */
+.play-btn {
+  position: relative;
+  width: clamp(58px, 19.6cqw, 74px);
+  height: clamp(58px, 19.6cqw, 74px);
+  border: none;
+  border-radius: 999px;
+  background: #fff;
+  color: #0d1117;
+  font-size: clamp(30px, 9.9cqw, 40px);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+  transition: transform 160ms cubic-bezier(0.4, 0, 0.2, 1);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.play-btn:active {
+  transform: scale(0.95);
+}
+
+.play-btn .glyph {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 1em;
+  height: 1em;
+  transition: opacity 200ms ease, transform 200ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.play-btn .glyph-play {
+  opacity: 0;
+  transform: scale(0.45);
+}
+
+.play-btn .glyph-pause {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.play-btn:not(.playing) .glyph-play {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.play-btn:not(.playing) .glyph-pause {
+  opacity: 0;
+  transform: scale(0.45);
+}
+
+/* ---- Bottom row -------------------------------------------------------- */
+.bottom {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: var(--s-controls-bottom);
+}
+
+.drag-handle {
+  width: 34px;
+  height: 3.5px;
+  border-radius: 999px;
+  background: #47525c;
+}
+
+.bottom-label {
+  margin-top: var(--s-handle-label);
+  max-width: 100%;
+  font-size: clamp(12px, 4.3cqw, 15px);
+  font-weight: 600;
+  color: #dfe4e9;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---- Toast -------------------------------------------------------------- */
+.toast {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(96px, 16cqh, 150px);
+  max-width: 86%;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: rgba(22, 30, 36, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  color: #e9edf1;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transform: translateX(-50%);
+  animation: toast-in 240ms cubic-bezier(0.4, 0, 0.2, 1);
+  transition: opacity 220ms ease, transform 220ms ease;
+  z-index: 30;
+  pointer-events: none;
+}
+
+.toast.leaving {
+  opacity: 0;
+  transform: translate(-50%, 8px);
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+/* =======================================================================
+   Desktop presentation — the mobile UI inside a centred phone frame.
+   Phones and landscape phones keep the full-viewport layout.
+   ======================================================================= */
+@media (min-width: 521px) and (min-height: 521px) {
+  .app {
+    /* Fixed margin inside the frame (vw would refer to the desktop) */
+    --pad-x: 20px;
+  }
+
+  .device {
+    width: auto;
+    height: min(860px, 92vh);
+    aspect-ratio: 400 / 860;
+    max-width: 94vw;
+    border-radius: 52px;
+    padding: 11px;
+    background: linear-gradient(160deg, #1a2228, #0a0f13 42%, #070b0e);
+    box-shadow:
+      0 0 0 1.5px rgba(255, 255, 255, 0.08),
+      0 34px 90px rgba(0, 0, 0, 0.65),
+      inset 0 0 3px rgba(255, 255, 255, 0.06);
+  }
+
+  .screen {
+    border-radius: 42px;
+  }
+
+  /* Subtle glass edge on the screen */
+  .screen::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+    pointer-events: none;
+    z-index: 40;
+  }
+
+  /* Camera island (part of the phone frame, purely visual) */
+  .device-island {
+    display: block;
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 84px;
+    height: 20px;
+    border-radius: 999px;
+    background: #000;
+    z-index: 50;
+    pointer-events: none;
+  }
+
+  /* Keep content clear of the island */
+  .app {
+    padding-top: max(env(safe-area-inset-top), 48px);
+  }
+}
+
+/* ---- Reduced motion ----------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
