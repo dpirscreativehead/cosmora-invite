@@ -45,9 +45,11 @@ export const CONFIG = {
   /* ---- Main artwork --------------------------------------------------- */
   /** Replace "" with your artwork path/URL, e.g. "/event-artwork.jpg".
    *  While it is empty, a clearly-marked placeholder square is shown. */
-  artworkSrc: "/artwork%201.jpg",
-  artwork2Src: "/artwork%202.jpg",
-  artwork3Src: "/artwork%203.jpg",
+  
+artworkSrc: "/cosmora-invite/artwork%201.jpg",
+artwork2Src: "/cosmora-invite/artwork%202.jpg",
+artwork3Src: "/cosmora-invite/artwork%203.jpg",
+
   
 
   
