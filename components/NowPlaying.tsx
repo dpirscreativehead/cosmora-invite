@@ -199,31 +199,19 @@ export default function NowPlaying() {
 
   /* Genuinely share the invitation: native Web Share API with a
    * clipboard-copy fallback. */
-  const onShare = async () => {
+  
+const onShare = () => {
   const message = `We, the management, staff & students solicit your esteemed presence on the occasion of 24th Annual Day Celebration @ De Paul International Residential School, Mysore.
 
 Your gracious presence will add brilliance to our celebration.
 
 https://dpirs.org/cosmora-invite`;
 
-  if (navigator.share) {
-    try {
-      await navigator.share({
-        title: "24th Annual Day Celebration",
-        text: message,
-      });
-    } catch (error) {
-      if ((error as Error).name !== "AbortError") {
-        console.error("Sharing failed:", error);
-      }
-    }
-  } else {
-    window.open(
-      `https://wa.me/?text=${encodeURIComponent(message)}`,
-      "_blank"
-    );
-  }
+  const whatsappURL = `https://wa.me/?text=${encodeURIComponent(message)}`;
+
+  window.open(whatsappURL, "_blank", "noopener,noreferrer");
 };
+
 
   /* ---- Ambient background (fully configurable) ------------------------- */
   const ambientCSS = CONFIG.ambient.glows
@@ -284,7 +272,7 @@ https://dpirs.org/cosmora-invite`;
                 <p className="bottom-label">{CONFIG.event.bottomLabel}</p>
               </footer>
             ) : null}
-            
+
 
             {toast ? <Toast message={toast.message} leaving={!!toast.leaving} /> : null}
           </div>
