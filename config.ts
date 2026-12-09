@@ -32,7 +32,7 @@ export const CONFIG = {
     /** Main title — the big white line under the artwork */
     title: "COSMORA",
     /** Subtitle — smaller grey line (description / school / details) */
-    subtitle: "24th Annual Day Celebration • DPIRS • Additional details",
+    subtitle: "24th Annual Day Celebration • DPIRS • ",
     /** Placeholder like count chip, e.g. "68K" */
     likeCount: "68K",
     /** Placeholder comments count chip, e.g. "34" */
