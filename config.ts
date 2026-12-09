@@ -59,7 +59,7 @@ artwork3Src: "/cosmora-invite/artwork%203.webp",
   tabs: [
     { id: "artwork", label: "Event", placeholder: "" },
     { id: "video", label: "Date", placeholder: "Guest Details" },
-    { id: "details", label: "Guests", placeholder: "Content placeholder" },
+    { id: "guests", label: "Guests", placeholder: "Content placeholder" },
   ] as TabConfig[],
 
   /* ---- Automatic tab switching ---------------------------------------- */
